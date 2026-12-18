@@ -150,4 +150,5 @@ jobs:
         with:
           files: release-files/*
           draft: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: true

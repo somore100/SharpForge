@@ -52,7 +52,7 @@ if sys.platform == "darwin":
         bundle_identifier="com.somore100.shapeforge",
         info_plist={
             "CFBundleName": "ShapeForge",
-            "CFBundleShortVersionString": VERSION.lstrip("v"),
+            "CFBundleShortVersionString": (VERSION.lstrip("v").split("-")[0] if VERSION.startswith("v") else "0.0.0"),
             "NSHighResolutionCapable": True,
         },
     )
