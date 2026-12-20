@@ -1,6 +1,6 @@
 name: Build
 
-# Builds ShapeForge for Linux (AppImage), Windows (zip) and macOS (dmg).
+# Builds SharpForge for Linux (AppImage), Windows (zip) and macOS (dmg).
 # Run it by hand (Actions tab > Build > Run workflow) to get test builds as
 # artifacts, or push a tag such as v0.9.0 to also create a draft GitHub Release.
 on:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 env:
-  SHAPEFORGE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('dev-{0}', github.run_number) }}
+  SHARPFORGE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('dev-{0}', github.run_number) }}
 
 jobs:
   build:
@@ -55,17 +55,17 @@ jobs:
 
       - name: Build app
         shell: bash
-        run: pyinstaller --noconfirm packaging/shapeforge.spec
+        run: pyinstaller --noconfirm packaging/sharpforge.spec
 
       # ---- Linux: AppImage ------------------------------------------------
       - name: Package AppImage
         if: runner.os == 'Linux'
         run: |
           rm -rf AppDir && mkdir -p AppDir/usr/bin AppDir/usr/lib
-          cp -r dist/ShapeForge AppDir/usr/bin/
+          cp -r dist/SharpForge AppDir/usr/bin/
           install -m 755 packaging/appimage/AppRun AppDir/AppRun
-          cp packaging/appimage/shapeforge.desktop AppDir/shapeforge.desktop
-          cp assets/icon.png AppDir/shapeforge.png
+          cp packaging/appimage/sharpforge.desktop AppDir/sharpforge.desktop
+          cp assets/icon.png AppDir/sharpforge.png
           # Qt's xcb platform plugin needs these; many desktops do not ship them.
           for lib in libxcb-cursor libxcb-icccm libxcb-image libxcb-keysyms \
                      libxcb-render-util libxcb-xinerama libxcb-xkb libxkbcommon-x11; do
@@ -77,14 +77,14 @@ jobs:
             https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x appimagetool
           ARCH=x86_64 ./appimagetool --appimage-extract-and-run AppDir \
-            "ShapeForge-${SHAPEFORGE_VERSION}-linux-x86_64.AppImage"
-          echo "ARTIFACT=ShapeForge-${SHAPEFORGE_VERSION}-linux-x86_64.AppImage" >> "$GITHUB_ENV"
+            "SharpForge-${SHARPFORGE_VERSION}-linux-x86_64.AppImage"
+          echo "ARTIFACT=SharpForge-${SHARPFORGE_VERSION}-linux-x86_64.AppImage" >> "$GITHUB_ENV"
 
       - name: Smoke test (AppImage)
         if: runner.os == 'Linux'
         env:
           QT_QPA_PLATFORM: offscreen
-          SHAPEFORGE_SMOKETEST: ${{ github.workspace }}/smoke.json
+          SHARPFORGE_SMOKETEST: ${{ github.workspace }}/smoke.json
         run: |
           chmod +x "$ARTIFACT"
           "./$ARTIFACT" --appimage-extract-and-run
@@ -96,17 +96,17 @@ jobs:
         shell: pwsh
         env:
           QT_QPA_PLATFORM: offscreen
-          SHAPEFORGE_SMOKETEST: ${{ github.workspace }}\smoke.json
+          SHARPFORGE_SMOKETEST: ${{ github.workspace }}\smoke.json
         run: |
-          Start-Process -FilePath dist\ShapeForge\ShapeForge.exe -Wait
+          Start-Process -FilePath dist\SharpForge\SharpForge.exe -Wait
           python -c "import json; d=json.load(open('smoke.json')); print(d); assert d['ok'] and d['frozen'] and d['engine_files']"
 
       - name: Package zip
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $name = "ShapeForge-$env:SHAPEFORGE_VERSION-windows-x64.zip"
-          Compress-Archive -Path dist\ShapeForge -DestinationPath $name
+          $name = "SharpForge-$env:SHARPFORGE_VERSION-windows-x64.zip"
+          Compress-Archive -Path dist\SharpForge -DestinationPath $name
           "ARTIFACT=$name" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       # ---- macOS: dmg -----------------------------------------------------
@@ -114,23 +114,23 @@ jobs:
         if: runner.os == 'macOS'
         env:
           QT_QPA_PLATFORM: offscreen
-          SHAPEFORGE_SMOKETEST: ${{ github.workspace }}/smoke.json
+          SHARPFORGE_SMOKETEST: ${{ github.workspace }}/smoke.json
         run: |
-          dist/ShapeForge.app/Contents/MacOS/ShapeForge
+          dist/SharpForge.app/Contents/MacOS/SharpForge
           python -c "import json; d=json.load(open('smoke.json')); print(d); assert d['ok'] and d['frozen'] and d['engine_files']"
 
       - name: Package dmg
         if: runner.os == 'macOS'
         run: |
           # Ad-hoc signature: Apple Silicon refuses to run unsigned binaries.
-          codesign --force --deep --sign - dist/ShapeForge.app
-          name="ShapeForge-${SHAPEFORGE_VERSION}-${{ matrix.name }}.dmg"
-          hdiutil create -volname ShapeForge -srcfolder dist/ShapeForge.app -ov -format UDZO "$name"
+          codesign --force --deep --sign - dist/SharpForge.app
+          name="SharpForge-${SHARPFORGE_VERSION}-${{ matrix.name }}.dmg"
+          hdiutil create -volname SharpForge -srcfolder dist/SharpForge.app -ov -format UDZO "$name"
           echo "ARTIFACT=$name" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v7
         with:
-          name: ShapeForge-${{ matrix.name }}
+          name: SharpForge-${{ matrix.name }}
           path: ${{ env.ARTIFACT }}
           if-no-files-found: error
 

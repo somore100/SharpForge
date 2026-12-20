@@ -1,4 +1,4 @@
-"""Prompt enhancement for ShapeForge: offline polish + optional local Ollama rewrite.
+"""Prompt enhancement for SharpForge: offline polish + optional local Ollama rewrite.
 
 Pure helpers (rule-based polish, split/join batch lines, model filtering) have no
 Qt dependency. EnhanceTask (QThread) wraps the Ollama calls for the UI.

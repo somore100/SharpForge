@@ -1,4 +1,4 @@
-"""Client for the persistent ShapeForge engine (engine/server.py).
+"""Client for the persistent SharpForge engine (engine/server.py).
 
 Keeps one server process alive so Shap-E loads once, not once per job.
 run() returns an exit-code style int: 0 ok, 1 job failed, 2 engine could not

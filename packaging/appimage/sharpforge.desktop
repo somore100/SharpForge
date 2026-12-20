@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=ShapeForge
+Name=SharpForge
 Comment=Local AI text-to-3D asset generation
-Exec=ShapeForge
-Icon=shapeforge
+Exec=SharpForge
+Icon=sharpforge
 Categories=Graphics;3DGraphics;
 Terminal=false

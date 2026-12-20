@@ -1,6 +1,6 @@
 """Qt side of prompt enhancement: buttons, pickers and the Ollama setup flow.
 
-ShapeForge mixes this in and calls build_enhance_ui(layout), enhance_generating(
+SharpForge mixes this in and calls build_enhance_ui(layout), enhance_generating(
 running) and shutdown_enhance(). Enhance and Generate are never active together.
 """
 

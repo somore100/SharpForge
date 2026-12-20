@@ -1,4 +1,4 @@
-"""ShapeForge persistent engine.
+"""SharpForge persistent engine.
 
 Loads Shap-E once, then generates models for JSON-line jobs read from stdin.
 

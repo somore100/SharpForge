@@ -186,11 +186,11 @@ class BatchGenerator(QThread):
         self.finished_batch.emit(stopped)
 
 
-class ShapeForge(CleanupMixin, EnhanceMixin, QMainWindow):
+class SharpForge(CleanupMixin, EnhanceMixin, QMainWindow):
     def __init__(self):
         super().__init__()
 
-        self.setWindowTitle("ShapeForge - Local Text-to-3D")
+        self.setWindowTitle("SharpForge - Local Text-to-3D")
         self.resize(1200, 800)
 
         self.setStyleSheet("""
@@ -230,7 +230,7 @@ class ShapeForge(CleanupMixin, EnhanceMixin, QMainWindow):
         self.setCentralWidget(central)
         layout = QVBoxLayout(central)
 
-        header = QLabel("◆  ShapeForge")
+        header = QLabel("◆  SharpForge")
         header.setStyleSheet("font-size: 25px; font-weight: bold;")
         layout.addWidget(header)
 
@@ -707,7 +707,7 @@ class ShapeForge(CleanupMixin, EnhanceMixin, QMainWindow):
         ):
             QMessageBox.warning(
                 self, "Generation in progress",
-                "Wait for generation to finish before closing ShapeForge."
+                "Wait for generation to finish before closing SharpForge."
             )
             event.ignore()
             return
@@ -720,12 +720,12 @@ class ShapeForge(CleanupMixin, EnhanceMixin, QMainWindow):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    window = ShapeForge()
+    window = SharpForge()
     install_help(window)
     install_engine_ui(window, ENGINE_PROC)
     window.show()
     fit_window(window)
-    smoke = os.environ.get("SHAPEFORGE_SMOKETEST")
+    smoke = os.environ.get("SHARPFORGE_SMOKETEST")
     if smoke:  # CI check: the packaged app starts and finds its engine files
         import json
         files = ("server.py", "generate.py", "colorspace.py")

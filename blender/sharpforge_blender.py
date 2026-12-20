@@ -1,25 +1,25 @@
-"""ShapeForge for Blender: type a prompt, get a 3D model in your scene.
+"""SharpForge for Blender: type a prompt, get a 3D model in your scene.
 
 This add-on is a thin client. Blender's bundled Python cannot (and should not)
-host PyTorch, so the add-on starts ShapeForge's own persistent Shap-E worker
+host PyTorch, so the add-on starts SharpForge's own persistent Shap-E worker
 (engine/server.py) with YOUR Python install, sends it prompts, and imports the
 finished mesh. Shap-E is loaded once and stays warm between generations.
 
 Setup
   1. Edit > Preferences > Add-ons > Install from Disk... > this file, enable it.
   2. In the add-on preferences, check the three paths (they default to the usual
-     ShapeForge layout).
-  3. 3D Viewport > press N > "ShapeForge" tab > type a prompt > Generate.
+     SharpForge layout).
+  3. 3D Viewport > press N > "SharpForge" tab > type a prompt > Generate.
 
-Needs a working ShapeForge checkout and Shap-E setup (see the ShapeForge README).
+Needs a working SharpForge checkout and Shap-E setup (see the SharpForge README).
 """
 
 bl_info = {
-    "name": "ShapeForge",
+    "name": "SharpForge",
     "author": "domore100",
     "version": (0, 1, 0),
     "blender": (4, 2, 0),
-    "location": "3D Viewport > Sidebar > ShapeForge",
+    "location": "3D Viewport > Sidebar > SharpForge",
     "description": "Generate 3D models from text with a local Shap-E engine",
     "category": "3D View",
 }
@@ -45,7 +45,7 @@ PERCENT = re.compile(r"(\d+)%\|")
 
 # Import axes as (forward, up) describing the generated file's orientation.
 ORIENTATION_AXES = {"Z": ("Y", "Z"), "Y": ("NEGATIVE_Z", "Y")}
-COLLECTION_NAME = "ShapeForge"
+COLLECTION_NAME = "SharpForge"
 
 
 # ---------------------------------------------------------------- preferences
@@ -55,8 +55,12 @@ def _default_python():
     return str(candidate) if candidate.exists() else "python3"
 
 
-def _default_shapeforge_dir():
-    return str(Path.home() / "shap-e" / "ShapeForge")
+def _default_sharpforge_dir():
+    base = Path.home() / "shap-e"
+    for name in ("SharpForge", "ShapeForge"):  # ShapeForge = old folder name
+        if (base / name / "engine" / "server.py").is_file():
+            return str(base / name)
+    return str(base / "SharpForge")
 
 
 def _default_shap_e_home():
@@ -79,8 +83,8 @@ def check_setup(prefs):
     if not python or not (os.path.isfile(str(_expand(python)))
                           or _which(python)):
         problems.append(f"Python not found: {python or '(empty)'}")
-    if not (_expand(prefs.shapeforge_dir) / "engine" / "server.py").is_file():
-        problems.append("ShapeForge folder has no engine/server.py")
+    if not (_expand(prefs.sharpforge_dir) / "engine" / "server.py").is_file():
+        problems.append("SharpForge folder has no engine/server.py")
     if not _expand(prefs.shap_e_home).is_dir():
         problems.append("Shap-E folder not found")
     return problems
@@ -91,7 +95,7 @@ def _which(name):
     return which(name)
 
 
-class ShapeForgePreferences(bpy.types.AddonPreferences):
+class SharpForgePreferences(bpy.types.AddonPreferences):
     bl_idname = __name__
 
     python_path: bpy.props.StringProperty(
@@ -99,10 +103,10 @@ class ShapeForgePreferences(bpy.types.AddonPreferences):
         description="Python that can run Shap-E (the one with PyTorch + CUDA)",
         subtype="FILE_PATH", default=_default_python(),
     )
-    shapeforge_dir: bpy.props.StringProperty(
-        name="ShapeForge folder",
+    sharpforge_dir: bpy.props.StringProperty(
+        name="SharpForge folder",
         description="Folder containing engine/server.py",
-        subtype="DIR_PATH", default=_default_shapeforge_dir(),
+        subtype="DIR_PATH", default=_default_sharpforge_dir(),
     )
     shap_e_home: bpy.props.StringProperty(
         name="Shap-E folder",
@@ -112,14 +116,14 @@ class ShapeForgePreferences(bpy.types.AddonPreferences):
     output_dir: bpy.props.StringProperty(
         name="Output folder",
         description="Where generated meshes are kept "
-                    "(empty = <ShapeForge folder>/outputs/blender)",
+                    "(empty = <SharpForge folder>/outputs/blender)",
         subtype="DIR_PATH", default="",
     )
 
     def draw(self, context):
         layout = self.layout
         layout.prop(self, "python_path")
-        layout.prop(self, "shapeforge_dir")
+        layout.prop(self, "sharpforge_dir")
         layout.prop(self, "shap_e_home")
         layout.prop(self, "output_dir")
         problems = check_setup(self)
@@ -185,7 +189,7 @@ class Engine:
         python = prefs.python_path.strip()
         python = str(_expand(python)) if os.path.isfile(str(_expand(python))) \
             else python
-        server = _expand(prefs.shapeforge_dir) / "engine" / "server.py"
+        server = _expand(prefs.sharpforge_dir) / "engine" / "server.py"
         home = str(_expand(prefs.shap_e_home))
 
         self.events = queue.Queue()
@@ -441,7 +445,7 @@ def remove_small_islands(mesh, fraction):
 
 
 def _color_material(layer_name):
-    name = f"ShapeForge Colors ({layer_name})"
+    name = f"SharpForge Colors ({layer_name})"
     material = bpy.data.materials.get(name)
     if material is not None:
         return material
@@ -461,7 +465,7 @@ def _color_material(layer_name):
     return material
 
 
-def _shapeforge_collection(scene):
+def _sharpforge_collection(scene):
     collection = bpy.data.collections.get(COLLECTION_NAME)
     if collection is None:
         collection = bpy.data.collections.new(COLLECTION_NAME)
@@ -531,15 +535,15 @@ def import_result(job, event):
         mesh.materials.append(_color_material(layer))
 
     if s["decimate_faces"] > 0 and len(mesh.polygons) > s["decimate_faces"]:
-        modifier = obj.modifiers.new("ShapeForge Decimate", "DECIMATE")
+        modifier = obj.modifiers.new("SharpForge Decimate", "DECIMATE")
         modifier.ratio = max(0.01, s["decimate_faces"] / len(mesh.polygons))
 
     obj.name = job["name"]
     mesh.name = job["name"]
-    obj["shapeforge_prompt"] = job["prompt"]
-    obj["shapeforge_folder"] = job["out_dir"]
+    obj["sharpforge_prompt"] = job["prompt"]
+    obj["sharpforge_folder"] = job["out_dir"]
 
-    collection = _shapeforge_collection(scene)
+    collection = _sharpforge_collection(scene)
     for old in list(obj.users_collection):
         old.objects.unlink(obj)
     collection.objects.link(obj)
@@ -557,7 +561,7 @@ ENGINE.on_done = import_result
 
 # ------------------------------------------------------------------ settings
 
-class ShapeForgeSettings(bpy.types.PropertyGroup):
+class SharpForgeSettings(bpy.types.PropertyGroup):
     prompt: bpy.props.StringProperty(
         name="Prompt", description="What to generate", default="")
     orientation: bpy.props.EnumProperty(
@@ -610,13 +614,13 @@ def _slug(text):
 def _output_root(prefs):
     if prefs.output_dir.strip():
         return _expand(prefs.output_dir)
-    return _expand(prefs.shapeforge_dir) / "outputs" / "blender"
+    return _expand(prefs.sharpforge_dir) / "outputs" / "blender"
 
 
 # ----------------------------------------------------------------- operators
 
-class SHAPEFORGE_OT_generate(bpy.types.Operator):
-    bl_idname = "shapeforge.generate"
+class SHARPFORGE_OT_generate(bpy.types.Operator):
+    bl_idname = "sharpforge.generate"
     bl_label = "Generate"
     bl_description = "Generate a 3D model from the prompt and import it"
 
@@ -625,7 +629,7 @@ class SHAPEFORGE_OT_generate(bpy.types.Operator):
         return ENGINE.job is None
 
     def execute(self, context):
-        settings = context.scene.shapeforge
+        settings = context.scene.sharpforge
         prompt = " ".join(settings.prompt.split())
         if not prompt:
             self.report({"ERROR"}, "Type a prompt first.")
@@ -649,8 +653,8 @@ class SHAPEFORGE_OT_generate(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class SHAPEFORGE_OT_start_engine(bpy.types.Operator):
-    bl_idname = "shapeforge.start_engine"
+class SHARPFORGE_OT_start_engine(bpy.types.Operator):
+    bl_idname = "sharpforge.start_engine"
     bl_label = "Start Engine"
     bl_description = "Load Shap-E now so the first generation is fast"
 
@@ -670,8 +674,8 @@ class SHAPEFORGE_OT_start_engine(bpy.types.Operator):
         return {"FINISHED"}
 
 
-class SHAPEFORGE_OT_stop_engine(bpy.types.Operator):
-    bl_idname = "shapeforge.stop_engine"
+class SHARPFORGE_OT_stop_engine(bpy.types.Operator):
+    bl_idname = "sharpforge.stop_engine"
     bl_label = "Stop Engine"
     bl_description = "Stop the worker and free its GPU memory"
 
@@ -692,21 +696,21 @@ def _progress_text(fraction, width=20):
     return "[" + "#" * filled + "-" * (width - filled) + "]"
 
 
-class SHAPEFORGE_PT_main(bpy.types.Panel):
-    bl_label = "ShapeForge"
-    bl_idname = "SHAPEFORGE_PT_main"
+class SHARPFORGE_PT_main(bpy.types.Panel):
+    bl_label = "SharpForge"
+    bl_idname = "SHARPFORGE_PT_main"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "ShapeForge"
+    bl_category = "SharpForge"
 
     def draw(self, context):
         layout = self.layout
-        settings = context.scene.shapeforge
+        settings = context.scene.sharpforge
         layout.prop(settings, "prompt", text="")
 
         row = layout.row()
         row.scale_y = 1.5
-        row.operator("shapeforge.generate", icon="PLAY")
+        row.operator("sharpforge.generate", icon="PLAY")
 
         box = layout.box()
         box.alert = ENGINE.error
@@ -715,18 +719,18 @@ class SHAPEFORGE_PT_main(bpy.types.Panel):
             box.label(text=_progress_text(ENGINE.progress))
 
 
-class SHAPEFORGE_PT_import(bpy.types.Panel):
+class SHARPFORGE_PT_import(bpy.types.Panel):
     bl_label = "Import options"
-    bl_idname = "SHAPEFORGE_PT_import"
+    bl_idname = "SHARPFORGE_PT_import"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "ShapeForge"
-    bl_parent_id = "SHAPEFORGE_PT_main"
+    bl_category = "SharpForge"
+    bl_parent_id = "SHARPFORGE_PT_main"
     bl_options = {"DEFAULT_CLOSED"}
 
     def draw(self, context):
         layout = self.layout
-        settings = context.scene.shapeforge
+        settings = context.scene.sharpforge
         layout.prop(settings, "target_size")
         layout.prop(settings, "at_cursor")
         layout.prop(settings, "orientation", text="Up axis")
@@ -739,48 +743,48 @@ class SHAPEFORGE_PT_import(bpy.types.Panel):
         layout.prop(settings, "decimate_faces")
 
 
-class SHAPEFORGE_PT_engine(bpy.types.Panel):
+class SHARPFORGE_PT_engine(bpy.types.Panel):
     bl_label = "Engine"
-    bl_idname = "SHAPEFORGE_PT_engine"
+    bl_idname = "SHARPFORGE_PT_engine"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "ShapeForge"
-    bl_parent_id = "SHAPEFORGE_PT_main"
+    bl_category = "SharpForge"
+    bl_parent_id = "SHARPFORGE_PT_main"
     bl_options = {"DEFAULT_CLOSED"}
 
     def draw(self, context):
         layout = self.layout
         layout.label(text=f"State: {ENGINE.state}")
         row = layout.row(align=True)
-        row.operator("shapeforge.start_engine", icon="PLAY")
-        row.operator("shapeforge.stop_engine", icon="PAUSE")
+        row.operator("sharpforge.start_engine", icon="PLAY")
+        row.operator("sharpforge.stop_engine", icon="PAUSE")
         layout.label(text="Stopping frees the GPU memory (~3 GB).")
 
 
 CLASSES = (
-    ShapeForgePreferences,
-    ShapeForgeSettings,
-    SHAPEFORGE_OT_generate,
-    SHAPEFORGE_OT_start_engine,
-    SHAPEFORGE_OT_stop_engine,
-    SHAPEFORGE_PT_main,
-    SHAPEFORGE_PT_import,
-    SHAPEFORGE_PT_engine,
+    SharpForgePreferences,
+    SharpForgeSettings,
+    SHARPFORGE_OT_generate,
+    SHARPFORGE_OT_start_engine,
+    SHARPFORGE_OT_stop_engine,
+    SHARPFORGE_PT_main,
+    SHARPFORGE_PT_import,
+    SHARPFORGE_PT_engine,
 )
 
 
 def register():
     for cls in CLASSES:
         bpy.utils.register_class(cls)
-    bpy.types.Scene.shapeforge = bpy.props.PointerProperty(
-        type=ShapeForgeSettings)
+    bpy.types.Scene.sharpforge = bpy.props.PointerProperty(
+        type=SharpForgeSettings)
 
 
 def unregister():
     ENGINE.stop(force=True)
     if bpy.app.timers.is_registered(_tick):
         bpy.app.timers.unregister(_tick)
-    del bpy.types.Scene.shapeforge
+    del bpy.types.Scene.sharpforge
     for cls in reversed(CLASSES):
         bpy.utils.unregister_class(cls)
 

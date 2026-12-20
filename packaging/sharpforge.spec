@@ -1,5 +1,5 @@
-# PyInstaller spec for ShapeForge (Linux, Windows, macOS).
-# Build from the repo root:  pyinstaller --noconfirm packaging/shapeforge.spec
+# PyInstaller spec for SharpForge (Linux, Windows, macOS).
+# Build from the repo root:  pyinstaller --noconfirm packaging/sharpforge.spec
 # The app bundles only the GUI. PyTorch and Shap-E are installed later by the
 # in-app setup assistant into a private Python environment.
 import os
@@ -9,7 +9,7 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 ROOT = Path(SPECPATH).parent
-VERSION = os.environ.get("SHAPEFORGE_VERSION", "dev")
+VERSION = os.environ.get("SHARPFORGE_VERSION", "dev")
 
 datas = [(str(p), "engine") for p in sorted((ROOT / "engine").glob("*.py"))]
 datas += collect_data_files("trimesh") + collect_data_files("pyqtgraph")
@@ -42,16 +42,16 @@ if sys.platform.startswith("linux"):
     a.binaries = [b for b in a.binaries if not b[0].startswith(skip)]
 
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="ShapeForge",
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="SharpForge",
           console=False, icon=str(ROOT / "assets" / "icon.png"))
-coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="ShapeForge")
+coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="SharpForge")
 
 if sys.platform == "darwin":
     app = BUNDLE(
-        coll, name="ShapeForge.app", icon=str(ROOT / "assets" / "icon.png"),
-        bundle_identifier="com.somore100.shapeforge",
+        coll, name="SharpForge.app", icon=str(ROOT / "assets" / "icon.png"),
+        bundle_identifier="com.somore100.sharpforge",
         info_plist={
-            "CFBundleName": "ShapeForge",
+            "CFBundleName": "SharpForge",
             "CFBundleShortVersionString": (VERSION.lstrip("v").split("-")[0] if VERSION.startswith("v") else "0.0.0"),
             "NSHighResolutionCapable": True,
         },

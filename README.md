@@ -1,8 +1,10 @@
-# ShapeForge
+# SharpForge
+
+*Formerly ShapeForge.*
 
 Local AI text-to-3D for the desktop, built on [OpenAI Shap-E](https://github.com/openai/shap-e).
 
-ShapeForge is a focused 3D asset tool, not just a prompt box. Its main idea is
+SharpForge is a focused 3D asset tool, not just a prompt box. Its main idea is
 **Batch Build**: write a list of prompts, let your computer work through them one
 after another, and get every model in its own folder, previewed, cleaned up and
 ready to export. Everything runs on your machine. No cloud account needed.
@@ -18,7 +20,7 @@ ready to export. Everything runs on your machine. No cloud account needed.
   of sampling steps and the mesh resolution. Draft is the default on computers
   without an NVIDIA GPU
 - Failed jobs never stop the rest of a batch; **Stop After Current** is available
-- **Engine setup assistant**: if the Shap-E engine is missing, ShapeForge offers to
+- **Engine setup assistant**: if the Shap-E engine is missing, SharpForge offers to
   download and install it (see [Installation](#installation))
 
 **Smart prompt input** (Batch Build)
@@ -46,7 +48,7 @@ A live counter shows how many prompts were detected before you start.
 - **Style** hint added to enhanced prompts: Low-poly, Cartoon, Realistic, Game
   asset, Toy
 - Optional **AI rewrite** through a local [Ollama](https://ollama.com) model.
-  ShapeForge detects Ollama, picks a small suitable chat model automatically, and
+  SharpForge detects Ollama, picks a small suitable chat model automatically, and
   can download one for you. The rewrite keeps your subject, mentions recognizable
   parts and avoids inventing details. Without Ollama everything else still works
 - Whether enhanced prompts actually produce better models is something to test on
@@ -83,7 +85,7 @@ A live counter shows how many prompts were detected before you start.
 Shap-E does not make image textures. It paints one color per vertex, so color
 detail is limited by how many vertices the mesh has (the High detail preset uses
 a finer mesh). Shap-E stores those colors in linear space, which looks dark in
-normal viewers, so ShapeForge converts them to sRGB when a model is generated (and
+normal viewers, so SharpForge converts them to sRGB when a model is generated (and
 back to linear for GLB, as glTF expects). Models generated with versions older than
 v0.7 keep their original dark colors; generate them again.
 
@@ -98,7 +100,7 @@ v0.7 keep their original dark colors; generate them again.
   newest Python versions yet)
 - **NVIDIA GPU recommended** (developed on an RTX 3060 12 GB). Without one,
   generation runs on the CPU: it works, but expect minutes per model, so use the
-  Draft preset. AMD and Apple GPUs are not used by ShapeForge's engine
+  Draft preset. AMD and Apple GPUs are not used by SharpForge's engine
 - About 3 GB of disk for the Shap-E models, plus PyTorch (roughly 200 MB for the
   CPU build, 2 GB or more with CUDA)
 
@@ -111,7 +113,7 @@ Optional:
 ### Packaged builds
 
 Download the AppImage (Linux), zip (Windows) or dmg (macOS) from the
-[Releases](https://github.com/somore100/ShapeForge/releases) page, once a release is
+[Releases](https://github.com/somore100/SharpForge/releases) page, once a release is
 published. The builds are not code-signed, so Windows SmartScreen and macOS
 Gatekeeper will warn you; choose "Run anyway" or right-click > Open. The Windows
 and macOS builds have not been tested on real machines yet.
@@ -122,8 +124,8 @@ normal desktop with working OpenGL drivers.
 
 ### From source
 
-    git clone https://github.com/somore100/ShapeForge.git
-    cd ShapeForge
+    git clone https://github.com/somore100/SharpForge.git
+    cd SharpForge
     python3 -m venv .venv
     source .venv/bin/activate        # Windows: .venv\Scripts\activate
     python3 -m pip install -r requirements.txt
@@ -137,10 +139,10 @@ you generate. The **Engine setup...** button reopens that window at any time.
 
 Where the Shap-E code is looked for, in order: the `SHAPE_E_HOME` environment
 variable, an existing `~/shap-e`, then the app data folder
-(`~/.local/share/ShapeForge/shap-e` on Linux, `%LOCALAPPDATA%\ShapeForge\shap-e` on
-Windows, `~/Library/Application Support/ShapeForge/shap-e` on macOS).
+(`~/.local/share/SharpForge/shap-e` on Linux, `%LOCALAPPDATA%\SharpForge\shap-e` on
+Windows, `~/Library/Application Support/SharpForge/shap-e` on macOS).
 
-Already have Shap-E working? Point ShapeForge at it and run with the Python that can
+Already have Shap-E working? Point SharpForge at it and run with the Python that can
 import Shap-E and PyTorch:
 
     SHAPE_E_HOME="$HOME/shap-e" python3 main.py
@@ -154,29 +156,29 @@ Optional extras:
     python3 -m pip install fast-simplification   # enables Decimate
 
 For AI prompt rewriting, install Ollama from https://ollama.com/download and make
-sure it is running. ShapeForge's **Set up AI...** button walks you through the rest.
+sure it is running. SharpForge's **Set up AI...** button walks you through the rest.
 
 ## Blender add-on
 
-`blender/shapeforge_blender.py` adds a **ShapeForge** tab to the 3D Viewport
+`blender/sharpforge_blender.py` adds a **SharpForge** tab to the 3D Viewport
 sidebar: type a prompt, press Generate, and the model is imported into your scene.
 
 It is a thin client. Blender's bundled Python cannot host PyTorch, so the add-on
-starts ShapeForge's own worker (`engine/server.py`) with your normal Python install,
+starts SharpForge's own worker (`engine/server.py`) with your normal Python install,
 sends it prompts, and imports the result. Shap-E stays loaded between generations.
-The ShapeForge desktop app does not need to be open. It uses the Standard quality
+The SharpForge desktop app does not need to be open. It uses the Standard quality
 settings.
 
 Install: Blender > Edit > Preferences > Add-ons > *Install from Disk...* >
-`shapeforge_blender.py`, then enable it. In the add-on preferences set:
+`sharpforge_blender.py`, then enable it. In the add-on preferences set:
 
 | Setting | Default |
 |---|---|
 | Python | `~/.local/python3.10/bin/python3` if present, else `python3` (must be the one with PyTorch + CUDA) |
-| ShapeForge folder | `~/shap-e/ShapeForge` |
+| SharpForge folder | `~/shap-e/SharpForge` |
 | Shap-E folder | `~/shap-e` |
 
-Then press **N** in the 3D Viewport, open the **ShapeForge** tab, type a prompt and
+Then press **N** in the 3D Viewport, open the **SharpForge** tab, type a prompt and
 click **Generate**. The first generation loads Shap-E (about 10 seconds); later ones
 reuse it. Import options: size, place at the 3D cursor, up axis, shade smooth,
 vertex-color material (visible in Material Preview and Render), stray-fragment
@@ -189,8 +191,8 @@ sandboxed and cannot start a host Python, so use a regular Blender install.
 ## Output
 
 When running from source, single generations are saved in `generated/` and batch
-runs in `outputs/` inside the ShapeForge folder. Packaged builds save to
-`~/ShapeForge/` instead. Batch runs get their own folders:
+runs in `outputs/` inside the SharpForge folder. Packaged builds save to
+`~/SharpForge/` instead. Batch runs get their own folders:
 
     outputs/
     └── batch_YYYYMMDD_HHMMSS/
@@ -204,6 +206,11 @@ runs in `outputs/` inside the ShapeForge folder. Packaged builds save to
 
 Previous batches are never overwritten.
 
+If you used the app under its old name, the data folder and the packaged
+`~/ShapeForge/` output folder are renamed automatically on first start, so the
+downloaded engine and your models carry over. The old `SHAPEFORGE_*` environment
+variables still work.
+
 ## Building the packages
 
 GitHub Actions builds all three platforms from `.github/workflows/build.yml`:
@@ -213,11 +220,11 @@ push a tag such as `v0.9.0` to also create a draft release.
 To build on your own machine:
 
     python3 -m pip install -r requirements.txt pyinstaller pillow
-    pyinstaller --noconfirm packaging/shapeforge.spec
+    pyinstaller --noconfirm packaging/sharpforge.spec
 
 The packaged app contains only the interface. PyTorch and Shap-E are installed on
 first use into a private Python environment (created with
-[uv](https://github.com/astral-sh/uv)). Set `SHAPEFORGE_PYTHON` to use an existing
+[uv](https://github.com/astral-sh/uv)). Set `SHARPFORGE_PYTHON` to use an existing
 Python instead.
 
 ## Project layout
@@ -234,7 +241,7 @@ Python instead.
 | `engine/meshtools.py`, `engine/cleanup_ui.py` | Mesh cleanup and export |
 | `engine/colors.py`, `engine/colorspace.py` | Vertex-color preview and color-space conversion |
 | `engine/uxtools.py` | Hover help, startup window sizing |
-| `blender/shapeforge_blender.py` | Blender add-on (client for `engine/server.py`) |
+| `blender/sharpforge_blender.py` | Blender add-on (client for `engine/server.py`) |
 | `packaging/`, `assets/`, `.github/workflows/build.yml` | Packaged builds (AppImage, Windows, macOS) |
 
 ## Notes and limitations
@@ -244,7 +251,7 @@ Python instead.
   few variations with `xN` and keep the best; the cleanup tools handle the rest.
 - After the first generation the worker keeps Shap-E in GPU memory (roughly 3 GB)
   until you close the app.
-- Decimating to very low face counts can open holes in a mesh; ShapeForge warns
+- Decimating to very low face counts can open holes in a mesh; SharpForge warns
   when that happens.
 - The AI rewrite only offers small chat models, so it fits in VRAM next to Shap-E.
 - Negative prompts are not supported by Shap-E.

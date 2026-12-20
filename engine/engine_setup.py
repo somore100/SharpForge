@@ -48,7 +48,7 @@ EXTRA_PIP = {"skimage": "scikit-image", "cv2": "opencv-python-headless",
 VERIFY = (
     "import torch\n"
     "import shap_e.models.download, shap_e.diffusion.sample, shap_e.util.notebooks\n"
-    "print('SHAPEFORGE_OK', torch.cuda.is_available())\n"
+    "print('SHARPFORGE_OK', torch.cuda.is_available())\n"
 )
 
 PRESETS = {
@@ -299,7 +299,7 @@ class SetupTask(QThread):
             self._check_cancel()
             self.line.emit("Checking that the engine can start ...")
             code, output = self._verify()
-            match = re.search(r"SHAPEFORGE_OK (True|False)", output)
+            match = re.search(r"SHARPFORGE_OK (True|False)", output)
             if code == 0 and match:
                 return "cuda" if match.group(1) == "True" else "cpu"
             module = missing_module(output)
@@ -347,13 +347,13 @@ class SetupTask(QThread):
         version = f"{sys.version_info.major}.{sys.version_info.minor}"
         if "externally-managed-environment" in low:
             return ("Your system Python does not allow installing packages. Run "
-                    "ShapeForge inside a virtual environment: "
+                    "SharpForge inside a virtual environment: "
                     "python3 -m venv .venv && source .venv/bin/activate")
         if ("no matching distribution" in low or "could not find a version" in low
                 or "no solution found" in low or "no version of" in low):
             return (f"No build of {args[0]} is available for Python {version} on "
                     "this system yet. Use Python 3.10-3.12 (for example "
-                    "'uv venv --python 3.12') and run ShapeForge there.")
+                    "'uv venv --python 3.12') and run SharpForge there.")
         tail = "\n".join(output.strip().splitlines()[-5:])
         return f"Installing {' '.join(args)} failed:\n{tail}"
 
@@ -402,7 +402,7 @@ class SetupDialog(QDialog):
                     "No NVIDIA GPU detected: generation will run on the CPU "
                     "(works, but takes minutes per model; use the Draft preset).")
         self.summary.setText(
-            f"<b>ShapeForge needs the Shap-E engine to generate models.</b><br><br>"
+            f"<b>SharpForge needs the Shap-E engine to generate models.</b><br><br>"
             f"{mark(status['repo'])} Shap-E code: {self.home}<br>"
             f"{mark(not status['missing'])} PyTorch and libraries: {libs}<br><br>"
             f"{hardware}<br><br>"

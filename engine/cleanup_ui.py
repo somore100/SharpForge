@@ -1,4 +1,4 @@
-"""UI side of mesh cleanup and export, mixed into the ShapeForge window."""
+"""UI side of mesh cleanup and export, mixed into the SharpForge window."""
 
 import shutil
 from pathlib import Path

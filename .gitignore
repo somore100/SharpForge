@@ -35,3 +35,4 @@ AppDir/
 *.AppImage
 smoke.json
 backups_v09/
+backups_v10/
