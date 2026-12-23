@@ -4,7 +4,7 @@ import re
 
 import numpy as np
 
-MAX_PROMPTS_PARSED = 500
+MAX_PROMPTS_PARSED = 2000  # safety cap; the queue itself holds 500 waiting jobs
 
 BATCH_HELP = (
     "One prompt per line, or paste a numbered / bulleted list.\n"

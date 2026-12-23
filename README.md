@@ -13,7 +13,9 @@ ready to export. Everything runs on your machine. No cloud account needed.
 
 **Generation**
 - Single prompt generation
-- **Batch Build**: up to 10 prompts, run sequentially, one output folder per model
+- **Batch Build** with a job queue: up to 500 prompts, run one after another, one output
+  folder per model. Add jobs while it runs, remove, reorder or retry waiting and failed
+  jobs, and pick up where you left off after closing the app
 - Persistent engine: Shap-E is loaded once and reused, so each model after the
   first skips the model-loading time
 - **Quality** presets: Draft (fastest), Standard, High detail. They set the number
@@ -206,6 +208,11 @@ runs in `outputs/` inside the SharpForge folder. Packaged builds save to
 
 Previous batches are never overwritten.
 
+**Choosing the folder.** Settings > Output folder... saves your choice; it is shared by
+the app and any future command-line tools. For a portable setup, create an empty folder
+named `SharpForge-data` next to the AppImage (or the app or exe); output then goes into
+it. `SHARPFORGE_OUTPUT` overrides both.
+
 If you used the app under its old name, the data folder and the packaged
 `~/ShapeForge/` output folder are renamed automatically on first start, so the
 downloaded engine and your models carry over. The old `SHAPEFORGE_*` environment
@@ -267,6 +274,8 @@ Python instead.
 - [x] v0.7 Color-space fix, conservative AI rewrite, window sizing
 - [x] v0.8 Engine setup assistant, quality presets, CPU support
 - [x] v0.9 Packaged builds and GitHub Actions workflow
+- [x] v0.10 Renamed to SharpForge
+- [x] v0.11 Job queue, output folder setting, reorganized window (tabs, menus)
 - [ ] Ideas: seed control, an experimental negative prompt, baking vertex colors
   into texture images, remembering settings between sessions, automated tests
 

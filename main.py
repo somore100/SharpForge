@@ -74,6 +74,8 @@ from engine.cleanup_ui import CleanupMixin, best_mesh, purge_clean_files
 from engine.colors import make_meshdata, set_mesh_colors, add_color_toggle
 from engine.uxtools import install_help, fit_window
 from engine.engine_setup import install_engine_ui, ensure_engine
+from engine.queue_ui import QueueMixin
+from engine.layout_ui import reorganize
 
 ENGINE_PROC = PersistentEngine(SERVER, SHAPE_E_HOME)
 atexit.register(ENGINE_PROC.shutdown)
@@ -186,7 +188,7 @@ class BatchGenerator(QThread):
         self.finished_batch.emit(stopped)
 
 
-class SharpForge(CleanupMixin, EnhanceMixin, QMainWindow):
+class SharpForge(QueueMixin, CleanupMixin, EnhanceMixin, QMainWindow):
     def __init__(self):
         super().__init__()
 
@@ -445,77 +447,6 @@ class SharpForge(CleanupMixin, EnhanceMixin, QMainWindow):
         )
         self.worker.start()
 
-    def start_batch(self):
-        if not ensure_engine(self):
-            return
-        prompts = parse_prompts(self.batch_prompts.toPlainText())
-
-        if not prompts:
-            QMessageBox.warning(
-                self, "No prompts",
-                "Enter at least one prompt."
-            )
-            return
-
-        if len(prompts) > 10:
-            QMessageBox.warning(
-                self, "Too many prompts",
-                "Batch Build currently supports a maximum of 10 prompts."
-            )
-            return
-
-        if not ENGINE.exists():
-            QMessageBox.critical(
-                self, "Missing engine",
-                f"Could not find Shap-E generator:\n{ENGINE}"
-            )
-            return
-
-        batch_name = datetime.now().strftime(
-            "batch_%Y%m%d_%H%M%S"
-        )
-        batch_dir = BATCH_OUTPUT / batch_name
-
-        self.set_running(True)
-        self.stop_button.setEnabled(True)
-        self.results.clear()
-        self.obj_button.setEnabled(False)
-        self.ply_button.setEnabled(False)
-
-        self.log.clear()
-        self.log.append(
-            f"Starting batch with {len(prompts)} prompts."
-        )
-        self.log.append("Jobs will run sequentially.")
-
-        self.batch_worker = BatchGenerator(prompts, batch_dir)
-        self.batch_worker.log.connect(self.log.append)
-        self.batch_worker.job_finished.connect(
-            self.batch_job_finished
-        )
-        self.batch_worker.finished_batch.connect(
-            self.batch_finished
-        )
-        self.batch_worker.start()
-
-        self.status.setText(
-            f"Batch running • 0/{len(prompts)} completed"
-        )
-
-    def update_batch_count(self):
-        count = len(parse_prompts(self.batch_prompts.toPlainText()))
-        if count == 0:
-            text, color = "No prompts yet", "#8892a6"
-        elif count > 10:
-            text, color = (
-                f"{count} prompts detected - over the limit of 10", "#ff8a8a"
-            )
-        else:
-            noun = "prompt" if count == 1 else "prompts"
-            text, color = f"{count} {noun} detected (limit 10)", "#6ee7a0"
-        self.batch_count.setText(text)
-        self.batch_count.setStyleSheet(f"color: {color};")
-
     def add_result_item(self, success, prompt, output_dir, index):
         short = prompt if len(prompt) <= 13 else prompt[:12] + "..."
         try:
@@ -549,48 +480,6 @@ class SharpForge(CleanupMixin, EnhanceMixin, QMainWindow):
         except Exception as error:
             self.log.append(f"Preview error: {error}")
 
-    def stop_batch(self):
-        if self.batch_worker and self.batch_worker.isRunning():
-            self.batch_worker.request_stop()
-            self.stop_button.setEnabled(False)
-            self.status.setText(
-                "Stop requested • finishing current generation..."
-            )
-            self.log.append(
-                "Stop requested. Current job will finish first."
-            )
-
-    def batch_job_finished(
-        self, success, prompt, output_dir, index, total
-    ):
-        self.auto_clean_job(success, output_dir, index)
-        self.add_result_item(success, prompt, output_dir, index)
-        self.status.setText(
-            f"Batch progress • Job {index}/{total} finished"
-        )
-
-        if success:
-            self.latest_output_dir = Path(output_dir)
-
-            try:
-                self.load_mesh(best_mesh(self.latest_output_dir))
-                self.obj_button.setEnabled(True)
-                self.ply_button.setEnabled(True)
-            except Exception as error:
-                self.log.append(
-                    f"Preview error for job {index}: {error}"
-                )
-
-    def batch_finished(self, stopped):
-        self.set_running(False)
-
-        if stopped:
-            self.status.setText("Batch stopped.")
-            self.log.append("Batch stopped.")
-        else:
-            self.status.setText("Batch complete!")
-            self.log.append("All batch jobs have finished.")
-
     def generation_finished(self, success, message, output_dir):
         self.set_running(False)
         self.log.append(message)
@@ -615,6 +504,7 @@ class SharpForge(CleanupMixin, EnhanceMixin, QMainWindow):
             QMessageBox.warning(
                 self, "Generation failed", message
             )
+        self.queue_after_single()
 
     def load_mesh(self, path):
         mesh = trimesh.load(str(path), force="mesh")
@@ -693,10 +583,9 @@ class SharpForge(CleanupMixin, EnhanceMixin, QMainWindow):
         )
 
     def open_output_folder(self):
-        BATCH_OUTPUT.mkdir(parents=True, exist_ok=True)
-        QDesktopServices.openUrl(
-            QUrl.fromLocalFile(str(BATCH_OUTPUT))
-        )
+        root = BATCH_OUTPUT.parent
+        root.mkdir(parents=True, exist_ok=True)
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(root)))
 
     def closeEvent(self, event):
         workers = [self.worker, self.batch_worker]
@@ -723,6 +612,7 @@ if __name__ == "__main__":
     window = SharpForge()
     install_help(window)
     install_engine_ui(window, ENGINE_PROC)
+    reorganize(window)
     window.show()
     fit_window(window)
     smoke = os.environ.get("SHARPFORGE_SMOKETEST")
@@ -735,4 +625,5 @@ if __name__ == "__main__":
             "engine_python": engine_python(),
         }))
         sys.exit(0)
+    window.restore_queue()
     sys.exit(app.exec())

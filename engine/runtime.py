@@ -76,9 +76,40 @@ def uses_managed_python():
     return is_frozen() and not env("PYTHON")
 
 
+def portable_root():
+    """A folder named SharpForge-data next to the AppImage / app / exe turns on
+    portable mode: output goes there instead of the home folder."""
+    if not is_frozen():
+        return None
+    appimage = os.environ.get("APPIMAGE")
+    if appimage:
+        bases = [Path(appimage).resolve().parent]
+    else:
+        exe = Path(sys.executable).resolve()
+        if sys.platform == "darwin" and ".app/Contents/MacOS" in exe.as_posix():
+            bases = [exe.parents[3]]
+        else:
+            bases = [exe.parent, exe.parent.parent]
+    for base in bases:
+        if (base / "SharpForge-data").is_dir():
+            return base / "SharpForge-data"
+    return None
+
+
 def output_root():
-    """Where generated models go. Next to the code in a checkout; in a visible
-    folder in the home directory for a packaged app (the bundle is read-only)."""
+    """Where generated models go (generated/ and outputs/ live under it).
+
+    Order: SHARPFORGE_OUTPUT, the folder chosen in Settings, a portable data
+    folder, the home folder (packaged app), or next to the code (checkout)."""
+    chosen = env("OUTPUT")
+    if not chosen:
+        from engine import settings
+        chosen = settings.get("output_dir")
+    if chosen:
+        return Path(chosen).expanduser()
+    portable = portable_root()
+    if portable is not None:
+        return portable / "output"
     if is_frozen():
         return _migrate(Path.home() / APP_NAME, Path.home() / LEGACY_NAME)
     return Path(__file__).resolve().parent.parent
