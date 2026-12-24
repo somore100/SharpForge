@@ -168,6 +168,14 @@ def render_thumbnail(path, size=96, scale=2):
     tri = verts[faces]
     points = np.einsum("pk,fkd->fpd", weights, tri).reshape(-1, 3)
     normals = np.repeat(np.asarray(mesh.face_normals), len(weights), axis=0)
+    colors = None  # thumbnails use vertex colors when the mesh has them
+    try:
+        if mesh.visual.kind == "vertex":
+            vc = np.asarray(mesh.visual.vertex_colors, dtype=np.float64)[:, :3] / 255.0
+            if len(vc) == len(verts):
+                colors = np.einsum("pk,fkd->fpd", weights, vc[faces]).reshape(-1, 3)
+    except Exception:
+        colors = None
 
     x, y, depth = points @ right, points @ up, points @ eye
     px = np.clip(np.round((x - cx) * k + res / 2), 0, res - 1).astype(int)
@@ -180,12 +188,14 @@ def render_thumbnail(path, size=96, scale=2):
 
     light = eye + 0.5 * up - 0.3 * right
     light /= np.linalg.norm(light)
-    shade = 0.30 + 0.70 * np.abs(normals @ light)
+    ambient = 0.45 if colors is not None else 0.30
+    shade = ambient + (1 - ambient) * np.abs(normals @ light)
 
     base = np.array([0.72, 0.78, 0.92])
     canvas = np.zeros((res * res, 3))
     filled = np.zeros(res * res, dtype=bool)
-    canvas[idx[keep]] = base * shade[keep, None]
+    paint = colors[keep] if colors is not None else base
+    canvas[idx[keep]] = paint * shade[keep, None]
     filled[idx[keep]] = True
     canvas = canvas.reshape(res, res, 3)
     filled = filled.reshape(res, res)
